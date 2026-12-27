@@ -243,6 +243,15 @@ class Test_AgentSet:
         selected = agents.select(agents.df["wealth"] > 1, inplace=False)
         assert selected.get("wealth", mask="active").to_list() == [2, 3, 4]
 
+    @pytest.mark.parametrize("method", ["remove", "discard"])
+    def test_remove_after_first_add(self, method: str):
+        agents = ExampleAgentSet(Model())
+        agents.add({"wealth": [1, 2, 3]})
+
+        getattr(agents, method)(agents["unique_id"][0])
+
+        assert len(agents.df) == 2
+
     def test_remove(self, fix1_AgentSet: ExampleAgentSet):
         agents = fix1_AgentSet
         remaining_agents_id = agents["unique_id"][2, 3]

@@ -213,8 +213,13 @@ class AgentSet(AbstractAgentSet, PolarsMixin):
 
         obj._df = pl.concat([obj._df, new_agents], how="diagonal_relaxed")
 
-        if isinstance(obj._mask, pl.Series) and not originally_empty:
-            obj._update_mask(original_active_indices, new_agents["unique_id"])
+        if isinstance(obj._mask, pl.Series):
+            if originally_empty:
+                obj._mask = pl.repeat(
+                    True, len(obj._df), dtype=pl.Boolean, eager=True
+                )
+            else:
+                obj._update_mask(original_active_indices, new_agents["unique_id"])
 
         return obj
 
